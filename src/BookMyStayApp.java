@@ -1,9 +1,8 @@
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * BookMyStayApp
- * UC1 + UC2 + UC3 + UC4 Implementation
+ * UC1 + UC2 + UC3 + UC4 + UC5
  * Author: Nithilan
  * Version: v1.0
  */
@@ -59,13 +58,9 @@ class RoomInventory {
     int getAvailability(String roomType) {
         return inventory.getOrDefault(roomType, 0);
     }
-
-    Map<String, Integer> getAllRooms() {
-        return inventory;
-    }
 }
 
-/* UC4 – Search Service (Read-Only Access) */
+/* UC4 – Search Service */
 class SearchService {
 
     void searchAvailableRooms(RoomInventory inventory, Room[] rooms) {
@@ -85,6 +80,41 @@ class SearchService {
     }
 }
 
+/* UC5 – Reservation */
+class Reservation {
+
+    String guestName;
+    String roomType;
+
+    Reservation(String guestName, String roomType) {
+        this.guestName = guestName;
+        this.roomType = roomType;
+    }
+
+    void displayRequest() {
+        System.out.println("Guest: " + guestName + " requested " + roomType);
+    }
+}
+
+/* Booking Request Queue (FIFO) */
+class BookingQueue {
+
+    Queue<Reservation> queue = new LinkedList<>();
+
+    void addRequest(Reservation reservation) {
+        queue.add(reservation);
+        System.out.println("Booking request added for " + reservation.guestName);
+    }
+
+    void displayQueue() {
+        System.out.println("\n--- Booking Requests Queue ---\n");
+
+        for (Reservation r : queue) {
+            r.displayRequest();
+        }
+    }
+}
+
 public class BookMyStayApp {
 
     public static void main(String[] args) {
@@ -95,21 +125,34 @@ public class BookMyStayApp {
         System.out.println("       Version : v1.0            ");
         System.out.println("=================================");
 
-        // UC2 – Create Room Objects
+        // UC2 – Room Objects
         Room single = new SingleRoom();
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
         Room[] rooms = {single, doubleRoom, suite};
 
-        // UC3 – Initialize Inventory
+        // UC3 – Inventory
         RoomInventory inventory = new RoomInventory();
         inventory.addRoom("Single Room", 5);
         inventory.addRoom("Double Room", 3);
-        inventory.addRoom("Suite Room", 0); // Example unavailable
+        inventory.addRoom("Suite Room", 0);
 
-        // UC4 – Search Available Rooms
+        // UC4 – Search
         SearchService searchService = new SearchService();
         searchService.searchAvailableRooms(inventory, rooms);
+
+        // UC5 – Booking Request Queue
+        BookingQueue bookingQueue = new BookingQueue();
+
+        Reservation r1 = new Reservation("Rahul", "Single Room");
+        Reservation r2 = new Reservation("Anita", "Double Room");
+        Reservation r3 = new Reservation("Karan", "Suite Room");
+
+        bookingQueue.addRequest(r1);
+        bookingQueue.addRequest(r2);
+        bookingQueue.addRequest(r3);
+
+        bookingQueue.displayQueue();
     }
 }
