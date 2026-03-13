@@ -3,7 +3,7 @@ import java.util.Map;
 
 /**
  * BookMyStayApp
- * UC1 + UC2 + UC3 Implementation
+ * UC1 + UC2 + UC3 + UC4 Implementation
  * Author: Nithilan
  * Version: v1.0
  */
@@ -47,7 +47,7 @@ class SuiteRoom extends Room {
     }
 }
 
-/* UC3 – Centralized Inventory Management */
+/* UC3 – Centralized Inventory */
 class RoomInventory {
 
     private HashMap<String, Integer> inventory = new HashMap<>();
@@ -60,14 +60,27 @@ class RoomInventory {
         return inventory.getOrDefault(roomType, 0);
     }
 
-    void updateAvailability(String roomType, int newCount) {
-        inventory.put(roomType, newCount);
+    Map<String, Integer> getAllRooms() {
+        return inventory;
     }
+}
 
-    void displayInventory() {
-        System.out.println("\n--- Current Room Inventory ---\n");
-        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            System.out.println(entry.getKey() + " Available: " + entry.getValue());
+/* UC4 – Search Service (Read-Only Access) */
+class SearchService {
+
+    void searchAvailableRooms(RoomInventory inventory, Room[] rooms) {
+
+        System.out.println("\n--- Available Rooms ---\n");
+
+        for (Room room : rooms) {
+
+            int available = inventory.getAvailability(room.roomType);
+
+            if (available > 0) {
+                room.displayRoomDetails();
+                System.out.println("Available Rooms: " + available);
+                System.out.println();
+            }
         }
     }
 }
@@ -87,18 +100,16 @@ public class BookMyStayApp {
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        single.displayRoomDetails();
-        doubleRoom.displayRoomDetails();
-        suite.displayRoomDetails();
+        Room[] rooms = {single, doubleRoom, suite};
 
-        // UC3 – Initialize Central Inventory
+        // UC3 – Initialize Inventory
         RoomInventory inventory = new RoomInventory();
-
         inventory.addRoom("Single Room", 5);
         inventory.addRoom("Double Room", 3);
-        inventory.addRoom("Suite Room", 2);
+        inventory.addRoom("Suite Room", 0); // Example unavailable
 
-        // Display centralized inventory
-        inventory.displayInventory();
+        // UC4 – Search Available Rooms
+        SearchService searchService = new SearchService();
+        searchService.searchAvailableRooms(inventory, rooms);
     }
 }
