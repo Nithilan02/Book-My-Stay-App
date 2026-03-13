@@ -1,6 +1,9 @@
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * BookMyStayApp
- * UC1 + UC2 Implementation
+ * UC1 + UC2 + UC3 Implementation
  * Author: Nithilan
  * Version: v1.0
  */
@@ -44,6 +47,31 @@ class SuiteRoom extends Room {
     }
 }
 
+/* UC3 – Centralized Inventory Management */
+class RoomInventory {
+
+    private HashMap<String, Integer> inventory = new HashMap<>();
+
+    void addRoom(String roomType, int count) {
+        inventory.put(roomType, count);
+    }
+
+    int getAvailability(String roomType) {
+        return inventory.getOrDefault(roomType, 0);
+    }
+
+    void updateAvailability(String roomType, int newCount) {
+        inventory.put(roomType, newCount);
+    }
+
+    void displayInventory() {
+        System.out.println("\n--- Current Room Inventory ---\n");
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println(entry.getKey() + " Available: " + entry.getValue());
+        }
+    }
+}
+
 public class BookMyStayApp {
 
     public static void main(String[] args) {
@@ -54,27 +82,23 @@ public class BookMyStayApp {
         System.out.println("       Version : v1.0            ");
         System.out.println("=================================");
 
-        // Create room objects
+        // UC2 – Create Room Objects
         Room single = new SingleRoom();
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        // Static availability
-        int singleAvailable = 5;
-        int doubleAvailable = 3;
-        int suiteAvailable = 2;
-
-        System.out.println("\n--- Room Availability ---\n");
-
         single.displayRoomDetails();
-        System.out.println("Available Rooms: " + singleAvailable);
-        System.out.println();
-
         doubleRoom.displayRoomDetails();
-        System.out.println("Available Rooms: " + doubleAvailable);
-        System.out.println();
-
         suite.displayRoomDetails();
-        System.out.println("Available Rooms: " + suiteAvailable);
+
+        // UC3 – Initialize Central Inventory
+        RoomInventory inventory = new RoomInventory();
+
+        inventory.addRoom("Single Room", 5);
+        inventory.addRoom("Double Room", 3);
+        inventory.addRoom("Suite Room", 2);
+
+        // Display centralized inventory
+        inventory.displayInventory();
     }
 }
